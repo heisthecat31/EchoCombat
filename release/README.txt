@@ -1,4 +1,4 @@
-EchoCombat 2.0.9
+EchoCombat 2.0.10
 ================
 
 New and fixed gear for Echo VR's Echo Combat (PC build 631547.rad15_live).
@@ -19,6 +19,14 @@ What it adds
   * STARBURST: fixes a stock bug that wrote ~120 log lines a second while the gun
     was out.
   * Station, HUD and spectator HUD icons for the new gear.
+
+New in 2.0.10
+  * Fixed: game servers running under Wine (Linux hosts) could freeze in a Combat
+    match a little after someone placed a barrier wall ("Deadlock detected!", the
+    match's players dropped). Wine never advances one of the clocks the wall's code
+    timed itself with; EchoCombat now keeps that clock running there, and a wall
+    that still sees it stopped no longer waits for it. Windows is unchanged.
+  Update the game server.
 
 New in 2.0.9
   * Fixed: on a server running nEVR (launcher Server host), the RULES page, PAUSE and
