@@ -53,33 +53,44 @@ inline bool Writable() {
            p == PAGE_EXECUTE_WRITECOPY;
 }
 
+//: 0 not checked yet, 1 the clock moves by itself, 2 pumped, 3 frozen but not writable
+static volatile LONG g_state = 0;
+static volatile LONG g_started = 0;
+static volatile bool g_stop = false;
+static HANDLE g_check = nullptr, g_pump = nullptr;
+
 inline DWORD WINAPI Pump(LPVOID) {
-    for (;;) {
+    while (!g_stop) {
         ULONGLONG t;
         if (QueryUnbiasedInterruptTime(&t)) Write(t);
         Sleep(1);
     }
+    return 0;
 }
 
-//: 0 not checked yet, 1 the clock moves by itself, 2 pumped, 3 frozen but not writable
-static volatile LONG g_state = 0;
-
 inline DWORD WINAPI Check(LPVOID) {
-    if (!Frozen()) { g_state = 1; return 0; }
+    if (!Frozen() || g_stop) { g_state = 1; return 0; }
     if (!Writable()) { g_state = 3; return 0; }
     ULONGLONG t;
     if (QueryUnbiasedInterruptTime(&t)) Write(t);   // moving before the pump's first sleep
     g_state = 2;
-    if (HANDLE h = CreateThread(nullptr, 0, Pump, nullptr, 0, nullptr)) {
-        SetThreadPriority(h, THREAD_PRIORITY_ABOVE_NORMAL);
-        CloseHandle(h);
-    }
+    if ((g_pump = CreateThread(nullptr, 0, Pump, nullptr, 0, nullptr)) != nullptr)
+        SetThreadPriority(g_pump, THREAD_PRIORITY_ABOVE_NORMAL);
     return 0;
 }
 
-//: Safe from DllMain: it only starts a thread.
+//: Safe from DllMain: it only starts a thread. Once per process.
 inline void StartWineClock() {
-    if (HANDLE h = CreateThread(nullptr, 0, Check, nullptr, 0, nullptr)) CloseHandle(h);
+    if (InterlockedExchange(&g_started, 1)) return;
+    g_check = CreateThread(nullptr, 0, Check, nullptr, 0, nullptr);
+}
+
+//: Before the DLL is unloaded (not from DllMain): ends both threads. The field keeps its
+//: last value afterwards, frozen again, as Wine left it.
+inline void StopWineClock() {
+    g_stop = true;
+    if (g_check) { WaitForSingleObject(g_check, 2000); CloseHandle(g_check); g_check = nullptr; }
+    if (g_pump) { WaitForSingleObject(g_pump, 2000); CloseHandle(g_pump); g_pump = nullptr; }
 }
 
 }  // namespace wineclock
