@@ -70,6 +70,7 @@
 #include "content_gate.h"
 #include "nevr/plugin_logger.h"
 #include "station_icon_keys.h"
+#include "wineclock.h"
 
 #pragma comment(lib, "ws2_32.lib")
 
@@ -193,7 +194,9 @@ void LogError(const char *fmt, ...) {
     va_end(args);
 }
 
-ULONGLONG InterruptTime() { return *(volatile ULONGLONG *)0x7ffe0008; }
+// The page field, not QueryUnbiasedInterruptTime: the scripts read the same field, and their
+// expiry checks compare against what VeilNet stores (wineclock.h keeps it moving on Wine).
+ULONGLONG InterruptTime() { return wineclock::Read(); }
 
 const char *Addr(const sockaddr_in &a, char *buf, size_t n) {
     char ip[32];
@@ -3004,6 +3007,7 @@ ECHOCOMBAT_EXPORT uint32_t NvrPluginGetCapabilities(void) {
 
 ECHOCOMBAT_EXPORT int NvrPluginInitEx(const NvrGameContext *ctx, const char *) {
     PluginLogBind(ctx);
+    wineclock::StartWineClock();                         // Wine 5.0.x: InterruptTime stays 0 without it
     static const uintptr_t kOwnHooks[] = {0x510060, 0x37B2D0, 0xCABF10, 0xCF5E60, 0x50FED0};   // content_gate.h: the runtime's copy hooks these too
     char why_buf[1024];
     if (const char *why = EchoCombatGate(kOwnHooks, sizeof(kOwnHooks) / sizeof(kOwnHooks[0]), why_buf, sizeof(why_buf))) {
@@ -3028,7 +3032,10 @@ ECHOCOMBAT_EXPORT int NvrPluginInitEx(const NvrGameContext *ctx, const char *) {
 
 ECHOCOMBAT_EXPORT int NvrPluginInit(const NvrGameContext *ctx) { return NvrPluginInitEx(ctx, "{}"); }
 
-ECHOCOMBAT_EXPORT void NvrPluginShutdown(void) { Uninstall(); }
+ECHOCOMBAT_EXPORT void NvrPluginShutdown(void) {
+    Uninstall();
+    wineclock::StopWineClock();                          // its thread must not outlive the DLL
+}
 
 BOOL APIENTRY DllMain(HMODULE self, DWORD reason, LPVOID) {
     if (reason == DLL_PROCESS_ATTACH) DisableThreadLibraryCalls(self);

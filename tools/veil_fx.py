@@ -772,13 +772,18 @@ def point_block(at: int, delay: int, spawn: int, explode: int, sound: int, charg
 #: state to 0 and goes on into the node as if it had just started. Assembled with
 #: keystone: the call (decide), 0x55667788 (the limit), 0x11223344 (the record field
 #: rva) and the final jmp (where to go on) are filled in by gate_stub().
+#: A clock that reads 0 ends the wait at once (test rax, rax / jz after the read, +47h):
+#: Wine 5.0.3 never writes InterruptTime, and with it at 0 the wait never timed out --
+#: the wall's -1 made the script's scheduler re-run its pass forever and the server
+#: hung ("Deadlock detected!", tek's report of 9 Nov 2026). VeilNet keeps the clock
+#: moving there (plugin/wineclock.h); this is for a server without it.
 GATE = bytes.fromhex(
-    "53564883ec284889cb488b43184885c0741348ba00000000000000404839d00f8cb500000080bbdb00000000"
-    "755b4889d931d2e8c80f000083f802754c48c7c00800fe7f488b00488b53184885d2751348ba000000000000"
-    "00404809d048894318eb1848b9ffffffffffffff3f4821ca4829d0483d88776655730e48c7c0ffffffff4883"
-    "c4285e5bc331f6488b53184885d2742748c7c00800fe7f488b0048b9ffffffffffffff3f4821ca4829d031d2"
-    "b91027000048f7f18d70016548a16000000000000000488b4010480544332211893048c74318000000004889"
-    "d94883c4285e5be9181f0000")
+    "53564883ec284889cb488b43184885c0741348ba00000000000000404839d00f8cba00000080bbdb00000000"
+    "75604889d931d2e8c80f000083f802755148c7c00800fe7f488b004885c07442488b53184885d2751348ba00"
+    "000000000000404809d048894318eb1848b9ffffffffffffff3f4821ca4829d0483d88776655730e48c7c0ff"
+    "ffffff4883c4285e5bc331f6488b53184885d2742748c7c00800fe7f488b0048b9ffffffffffffff3f4821ca"
+    "4829d031d2b91027000048f7f18d70016548a16000000000000000488b4010480544332211893048c7431800"
+    "0000004889d94883c4285e5be9181f0000")
 GATE_LIMIT = 2_500_000                        # 0.25 s, in 100 ns (KUSER_SHARED_DATA interrupt time)
 #: where the wall waits for its params: execute_node_fac8332c (ShowModel, its entry
 #: push rbx; sub rsp, 50h -- replayed by the gate) and the EnablePhysics node.
