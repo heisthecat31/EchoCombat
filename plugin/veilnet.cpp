@@ -67,6 +67,7 @@
 #include "detours.h"
 #include "station_icon_keys.h"
 #include "logdir.h"
+#include "wineclock.h"
 
 #pragma comment(lib, "ws2_32.lib")
 
@@ -149,7 +150,9 @@ void Log(const char *fmt, ...) {
 #endif
 }
 
-ULONGLONG InterruptTime() { return *(volatile ULONGLONG *)0x7ffe0008; }
+// The page field, not QueryUnbiasedInterruptTime: the scripts read the same field, and their
+// expiry checks compare against what VeilNet stores (wineclock.h keeps it moving on Wine).
+ULONGLONG InterruptTime() { return wineclock::Read(); }
 
 const char *Addr(const sockaddr_in &a, char *buf, size_t n) {
     char ip[32];
@@ -2656,6 +2659,7 @@ BOOL APIENTRY DllMain(HMODULE self, DWORD reason, LPVOID) {
         GetModuleFileNameA(self, ini, MAX_PATH);
         if (char *slash = strrchr(ini, '\\'))strcpy_s(slash + 1, MAX_PATH - (slash + 1 - ini), "PowerBoost.ini");
         g_medigun_on_server = GetPrivateProfileIntA("server", "medigun", 0, ini) != 0;
+        wineclock::StartWineClock();                     // Wine 5.0.x: InterruptTime stays 0 without it
         // The hooks are set up off the loader lock.
         if (HANDLE t = CreateThread(nullptr, 0, Install, nullptr, 0, nullptr)) CloseHandle(t);
     }
