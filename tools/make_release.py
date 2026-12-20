@@ -111,7 +111,7 @@ def main() -> int:
     entry = {
         "id": PACK_ID,
         "name": "EchoCombat",
-        "summary": "New and fixed Echo Combat gear: DOT FIELD, DRONE, UMBRAL VEIL, OVERCHARGE, NEUTRON, "
+        "summary": "New and fixed Echo Combat gear: DOT FIELD, DRONE, UMBRAL VEIL, OVERCHARGE, CIRCUIT BREAKER, "
                    "TRANSLOCATOR. Servers need it too.",
         "author": "heisthecat31",
         "version": args.version,

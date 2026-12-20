@@ -83,7 +83,7 @@ SPECTATOR_ATLASES = {0x7DA6DD100D552A00}
 ITEMS = [
     ("ABILITY", "heal", "REPAIR MATRIX"), ("ABILITY", "sensor", "THREAT SCANNER"),
     ("ABILITY", "shield", "ENERGY BARRIER"), ("ABILITY", "wraith", "PHASE SHIFT"),
-    ("ABILITY", "smoke", "UMBRAL VEIL"), ("ABILITY", "buff", "OVERCHARGE"), ("ABILITY", "point", "NEUTRON"),
+    ("ABILITY", "smoke", "UMBRAL VEIL"), ("ABILITY", "buff", "OVERCHARGE"), ("ABILITY", "point", "CIRCUIT BREAKER"),
     ("GRENADE", "det", "DETONATOR"), ("GRENADE", "stun", "STUN FIELD"), ("GRENADE", "arc", "ARC MINE"),
     ("GRENADE", "burst", "INSTANT REPAIR"), ("GRENADE", "loc", "TRANSLOCATOR"), ("GRENADE", "dot", "DOT FIELD"),
     ("GRENADE", "drone", "DRONE"),
