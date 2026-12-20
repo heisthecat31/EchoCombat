@@ -364,6 +364,8 @@ def stage(gunpatch: str, extract: str, preset: str, drone: bool, damping: float,
     # LOADOUTS changes the equipment station's columns while the match runs: its unused grid
     # cells go off the canvas (cell counts from VeilNet.dll in the same mailbox)
     tool("fix_station_cells.py", *src, "--mailbox", hex(points_mailbox))
+    # after fix_station_cells.py, whose cave it replaces: short last rows centred, the guns' grid lowered
+    tool("fix_station_layout.py", os.path.join(STAGE, SCRIPTS_TYPE, STATION_SCRIPT))
     # PAUSE: the orbs read pre_match while paused, and say whether the match is live
     tool("fix_orb_pause.py", *src, "--mailbox", hex(points_mailbox))
     # ... and Combat's clocks (6fa8: game_timer, countdown_timer, lobbylock_timer) stand still while paused
